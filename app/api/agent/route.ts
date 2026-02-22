@@ -281,11 +281,28 @@ async function pollTask(task_id: string) {
   let moduleOutputs: ModuleOutputs | undefined
   let agentResponseRaw: any = rawText
 
+  // Extract module_outputs from all possible locations:
+  // 1. Top-level on the task object (most common for image agents)
+  // 2. Inside task.response envelope
+  // 3. Inside the parsed response
+  if (task.module_outputs && typeof task.module_outputs === 'object') {
+    moduleOutputs = task.module_outputs as ModuleOutputs
+  }
+
   try {
     const envelope = JSON.parse(rawText)
-    if (envelope && typeof envelope === 'object' && 'response' in envelope) {
-      moduleOutputs = envelope.module_outputs
-      agentResponseRaw = envelope.response
+    if (envelope && typeof envelope === 'object') {
+      if ('response' in envelope) {
+        // Check for module_outputs inside the envelope before unwrapping
+        if (!moduleOutputs && envelope.module_outputs && typeof envelope.module_outputs === 'object') {
+          moduleOutputs = envelope.module_outputs
+        }
+        agentResponseRaw = envelope.response
+      }
+      // Also check if module_outputs is directly on the parsed response
+      if (!moduleOutputs && envelope.module_outputs && typeof envelope.module_outputs === 'object') {
+        moduleOutputs = envelope.module_outputs
+      }
     }
   } catch {
     // Not standard JSON envelope — parseLLMJson will handle it
@@ -299,6 +316,11 @@ async function pollTask(task_id: string) {
       : parsed
 
   const normalized = normalizeResponse(toNormalize)
+
+  // Also check if module_outputs ended up inside the normalized result
+  if (!moduleOutputs && normalized.result?.module_outputs) {
+    moduleOutputs = normalized.result.module_outputs as ModuleOutputs
+  }
 
   return NextResponse.json({
     success: true,

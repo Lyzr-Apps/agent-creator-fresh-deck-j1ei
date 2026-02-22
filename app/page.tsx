@@ -862,12 +862,14 @@ function GraphicsStudioTab({ sampleMode, activeAgentId, setActiveAgentId }: {
   const styles = ['Modern', 'Minimalist', 'Bold', 'Playful', 'Corporate']
 
   const displayResult = sampleMode && !result ? SAMPLE_GRAPHICS : result
-  const displayImageUrl = sampleMode && !imageUrl ? null : imageUrl
+  const displayImageUrl = imageUrl
 
   const handleGenerate = useCallback(async () => {
     if (!description.trim() && !sampleMode) return
     setLoading(true)
     setError(null)
+    setImageUrl(null)
+    setResult(null)
     setActiveAgentId(GRAPHICS_GENERATOR_AGENT_ID)
 
     const inputDesc = description.trim() || 'A bold marketing graphic for SaaS growth strategies featuring modern purple gradients and clean typography'
@@ -885,9 +887,55 @@ function GraphicsStudioTab({ sampleMode, activeAgentId, setActiveAgentId }: {
           design_notes: data?.design_notes ?? '',
         })
 
-        const artifacts = Array.isArray(res?.module_outputs?.artifact_files) ? res.module_outputs.artifact_files : []
-        if (artifacts.length > 0 && artifacts[0]?.file_url) {
-          setImageUrl(artifacts[0].file_url)
+        // Extract image URL from multiple possible response locations
+        let foundImageUrl: string | null = null
+
+        // Path 1: Top-level module_outputs (standard path)
+        const topArtifacts = Array.isArray(res?.module_outputs?.artifact_files) ? res.module_outputs!.artifact_files : []
+        if (topArtifacts.length > 0 && topArtifacts[0]?.file_url) {
+          foundImageUrl = topArtifacts[0].file_url
+        }
+
+        // Path 2: Inside response.result.module_outputs
+        if (!foundImageUrl) {
+          const resultAny = res?.response?.result as any
+          const nestedArtifacts = Array.isArray(resultAny?.module_outputs?.artifact_files) ? resultAny.module_outputs.artifact_files : []
+          if (nestedArtifacts.length > 0 && nestedArtifacts[0]?.file_url) {
+            foundImageUrl = nestedArtifacts[0].file_url
+          }
+        }
+
+        // Path 3: Check raw_response for module_outputs
+        if (!foundImageUrl && res?.raw_response) {
+          try {
+            const rawParsed = typeof res.raw_response === 'string' ? JSON.parse(res.raw_response) : res.raw_response
+            const rawArtifacts = Array.isArray(rawParsed?.module_outputs?.artifact_files)
+              ? rawParsed.module_outputs.artifact_files
+              : Array.isArray(rawParsed?.response?.module_outputs?.artifact_files)
+                ? rawParsed.response.module_outputs.artifact_files
+                : []
+            if (rawArtifacts.length > 0 && rawArtifacts[0]?.file_url) {
+              foundImageUrl = rawArtifacts[0].file_url
+            }
+          } catch {
+            // raw_response not parseable, skip
+          }
+        }
+
+        // Path 4: Check if image_url is directly in the result
+        if (!foundImageUrl) {
+          const resultAny = res?.response?.result as any
+          if (typeof resultAny?.image_url === 'string' && resultAny.image_url) {
+            foundImageUrl = resultAny.image_url
+          } else if (typeof resultAny?.url === 'string' && resultAny.url) {
+            foundImageUrl = resultAny.url
+          } else if (typeof resultAny?.image === 'string' && resultAny.image) {
+            foundImageUrl = resultAny.image
+          }
+        }
+
+        if (foundImageUrl) {
+          setImageUrl(foundImageUrl)
         }
       } else {
         setError(res?.error ?? 'Failed to generate graphic. Please try again.')
