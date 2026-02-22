@@ -1,0 +1,54 @@
+{
+  "agent_name": "SEO Analysis Agent",
+  "agent_id": "699b7428ca193ecd3fccb7a2",
+  "description": "Performs SEO analysis including keyword research, competition assessment, content optimization suggestions, meta tag recommendations, and readability scoring using web search",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "analysis_type": "string",
+    "primary_keyword": "string",
+    "optimization_score": "number",
+    "keyword_suggestions": [
+      {
+        "keyword": "string",
+        "volume": "string",
+        "difficulty": "string"
+      }
+    ],
+    "meta_recommendations": {
+      "title_tag": "string",
+      "meta_description": "string"
+    },
+    "improvement_tips": [
+      "string"
+    ],
+    "competitor_insights": [
+      "string"
+    ],
+    "readability_score": "number"
+  },
+  "example_response": {
+    "analysis_type": "sample string",
+    "primary_keyword": "sample string",
+    "optimization_score": 0,
+    "keyword_suggestions": [
+      {
+        "keyword": "sample string",
+        "volume": "sample string",
+        "difficulty": "sample string"
+      }
+    ],
+    "meta_recommendations": {
+      "title_tag": "sample string",
+      "meta_description": "sample string"
+    },
+    "improvement_tips": [
+      "sample string"
+    ],
+    "competitor_insights": [
+      "sample string"
+    ],
+    "readability_score": 0
+  }
+}

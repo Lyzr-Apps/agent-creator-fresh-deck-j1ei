@@ -1,0 +1,14 @@
+{
+  "agent_id": "699b7429978865675630658f",
+  "agent_name": "Graphics Generator Agent",
+  "agent_type": "json",
+  "has_module_outputs": true,
+  "module_output_type": "image",
+  "accessor": "json",
+  "response_schema": {
+    "image_description": "string",
+    "format": "string",
+    "style": "string",
+    "design_notes": "string"
+  }
+}

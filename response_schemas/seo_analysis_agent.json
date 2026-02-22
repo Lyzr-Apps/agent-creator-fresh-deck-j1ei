@@ -1,0 +1,26 @@
+{
+  "agent_id": "699b7428ca193ecd3fccb7a2",
+  "agent_name": "SEO Analysis Agent",
+  "agent_type": "json",
+  "has_module_outputs": false,
+  "accessor": "json",
+  "response_schema": {
+    "analysis_type": "string",
+    "primary_keyword": "string",
+    "optimization_score": "number",
+    "keyword_suggestions": [
+      {
+        "keyword": "string",
+        "volume": "string",
+        "difficulty": "string"
+      }
+    ],
+    "meta_recommendations": {
+      "title_tag": "string",
+      "meta_description": "string"
+    },
+    "improvement_tips": ["string"],
+    "competitor_insights": ["string"],
+    "readability_score": "number"
+  }
+}
